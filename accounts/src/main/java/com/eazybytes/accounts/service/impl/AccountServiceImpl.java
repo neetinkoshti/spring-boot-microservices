@@ -77,5 +77,47 @@ public class AccountServiceImpl  implements IAccountsService {
         return customerDto;
     }
 
-    
+    @Override
+    public boolean updateAccounts(CustomerDTO customerDTO){
+
+        boolean isUpdated =false;
+        AccountsDTO accountsDTO = customerDTO.getAccountsDTO();
+        if(accountsDTO!=null){
+             Accounts accounts = accountsRepository.findById(accountsDTO.getAccountNumber())
+                    .orElseThrow(() -> new ResourceNotFoundException("Account","AccountNumber",accountsDTO.getAccountNumber().toString()));
+
+            accounts = AccountMapper.mapToAccounts(accountsDTO,accounts);
+            accounts.setUpdatedAt(LocalDateTime.now());
+            accounts.setUpdatedBy(AccountsConstants.UPDATED_BY);
+            accounts = accountsRepository.save(accounts);
+
+            Long customerId = accounts.getCustomerId();
+
+            Customer customer = customerRepository.findById(customerId)
+                    .orElseThrow(()->new ResourceNotFoundException("Customer","CustomerId",customerId.toString()));
+
+            customer = CustomerMapper.mapToCustomer(customerDTO,customer);
+            customer.setUpdatedAt(LocalDateTime.now());
+            customer.setUpdatedBy(AccountsConstants.UPDATED_BY);
+            customerRepository.save(customer);
+
+            isUpdated=true;
+        }
+        return isUpdated;
+    }
+
+    @Override
+    public boolean deleteAccount(String mobileNumber) {
+
+        Customer customer = customerRepository.findByMobileNumber(mobileNumber)
+                    .orElseThrow(() -> new ResourceNotFoundException("Customer","MobileNumber",mobileNumber));
+
+
+        accountsRepository.deleteByCustomerId(customer.getCustomerId());
+        customerRepository.deleteById(customer.getCustomerId());
+
+        return true;
+    }
+
+
 }

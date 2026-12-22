@@ -23,4 +23,7 @@ public class AccountsConstants {
 
     public static final String CREATED_BY = "Neetin";
 
+    public static final String UPDATED_BY = "NTN";
+
+
 }

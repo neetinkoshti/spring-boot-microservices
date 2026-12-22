@@ -1,6 +1,7 @@
 package com.eazybytes.accounts.service;
 
 import com.eazybytes.accounts.dto.CustomerDTO;
+import com.eazybytes.accounts.entity.Customer;
 
 public interface IAccountsService {
 
@@ -8,4 +9,7 @@ public interface IAccountsService {
 
     CustomerDTO getAccountByMobileNumber(String mobileNumber);
 
+    boolean updateAccounts(CustomerDTO customerDTO);
+
+    boolean deleteAccount(String mobileNumber);
 }
