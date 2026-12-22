@@ -1,7 +1,11 @@
 package com.eazybytes.accounts.controller;
 
+import com.eazybytes.accounts.exceptions.ValidMobile;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotEmpty;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import com.eazybytes.accounts.constants.AccountsConstants;
 import com.eazybytes.accounts.dto.CustomerDTO;
@@ -13,6 +17,7 @@ import lombok.AllArgsConstructor;
 @RestController
 @RequestMapping("/api/v1/accounts")
 @AllArgsConstructor
+@Validated
 public class AccountController {
 
     private final IAccountsService accountsService;
@@ -25,7 +30,7 @@ public class AccountController {
 
 
     @PostMapping("/create")
-    public ResponseEntity<ResponseDTO> createAccount(@RequestBody CustomerDTO customerDTO){
+    public ResponseEntity<ResponseDTO> createAccount(@Valid @RequestBody CustomerDTO customerDTO){
 
         ResponseDTO responseDTO = new ResponseDTO(AccountsConstants.STATUS_201, AccountsConstants.MESSAGE_201);
         accountsService.createAccount(customerDTO);
@@ -35,13 +40,16 @@ public class AccountController {
     }
 
     @GetMapping("/customer")
-    public ResponseEntity<CustomerDTO> fetchAccountDetails(@RequestParam String mobileNumber){
+    public ResponseEntity<CustomerDTO> fetchAccountDetails(@RequestParam
+                                                               @NotEmpty(message = "MobileNumber cannot be null or empty")
+                                                               @ValidMobile(message = "Mobile number should be 6 digits")
+                                                               String mobileNumber){
         CustomerDTO customerDTO = accountsService.getAccountByMobileNumber(mobileNumber);
         return ResponseEntity.ok(customerDTO);
     }
 
     @PutMapping("/update")
-    public ResponseEntity<ResponseDTO> updateAccountDetails(@RequestBody CustomerDTO customerDTO){
+    public ResponseEntity<ResponseDTO> updateAccountDetails(@Valid @RequestBody CustomerDTO customerDTO){
 
             boolean isUpdated = accountsService.updateAccounts(customerDTO);
             if(isUpdated){
@@ -54,7 +62,10 @@ public class AccountController {
     }
 
     @DeleteMapping("/delete")
-    public ResponseEntity<ResponseDTO> deleteAccountDetails(@RequestParam String mobileNumber){
+    public ResponseEntity<ResponseDTO> deleteAccountDetails(@RequestParam
+                                                                @NotEmpty(message = "MobileNumber cannot be null or empty")
+                                                                @ValidMobile(message = "Mobile number should be 6 digits")
+                                                                String mobileNumber){
 
         boolean isDeleted = accountsService.deleteAccount(mobileNumber);
         if(isDeleted){
