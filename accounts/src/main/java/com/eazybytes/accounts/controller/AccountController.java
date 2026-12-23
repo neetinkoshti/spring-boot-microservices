@@ -1,6 +1,13 @@
 package com.eazybytes.accounts.controller;
 
+import com.eazybytes.accounts.dto.ErrorResponseDTO;
 import com.eazybytes.accounts.exceptions.ValidMobile;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import org.springframework.http.HttpStatus;
@@ -14,6 +21,10 @@ import com.eazybytes.accounts.service.IAccountsService;
 
 import lombok.AllArgsConstructor;
 
+@Tag(
+        name = "Crud rest API for Accounts ",
+        description = "CRUD REST API for create , update, delete and fetch for accounts details"
+)
 @RestController
 @RequestMapping("/api/v1/accounts")
 @AllArgsConstructor
@@ -28,7 +39,14 @@ public class AccountController {
         return "Hello from Account Controller !!";
     }
 
-
+    @Operation(
+            summary = "Create Account REST API",
+            description = "REST API to create new Account and customer for the bank. "
+    )
+    @ApiResponse(
+            responseCode = "201",
+            description = "Resource created"
+    )
     @PostMapping("/create")
     public ResponseEntity<ResponseDTO> createAccount(@Valid @RequestBody CustomerDTO customerDTO){
 
@@ -39,6 +57,14 @@ public class AccountController {
            .body(responseDTO); 
     }
 
+    @Operation(
+            summary = "Fetch Account REST API",
+            description = "REST API to Fetch Account and customer details based on mobile Number"
+    )
+    @ApiResponse(
+            responseCode = "200",
+            description = "Response SUCCESS"
+    )
     @GetMapping("/customer")
     public ResponseEntity<CustomerDTO> fetchAccountDetails(@RequestParam
                                                                @NotEmpty(message = "MobileNumber cannot be null or empty")
@@ -48,6 +74,29 @@ public class AccountController {
         return ResponseEntity.ok(customerDTO);
     }
 
+    @Operation(
+            summary = "Update Account REST API",
+            description = "REST API to Update Account and customer details after validating request"
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Response SUCCESS"
+            ),
+            @ApiResponse(
+                    responseCode = "417",
+                    description = "Exceptional failed for Update"
+            ),
+            @ApiResponse(
+                    responseCode = "500",
+                    description = "INTERNAL SERVER ERROR",
+                    content = @Content(
+                            schema = @Schema(
+                                    implementation = ErrorResponseDTO.class
+                            )
+                    )
+            )
+    })
     @PutMapping("/update")
     public ResponseEntity<ResponseDTO> updateAccountDetails(@Valid @RequestBody CustomerDTO customerDTO){
 
@@ -56,11 +105,29 @@ public class AccountController {
                 return ResponseEntity.status(HttpStatus.OK)
                         .body(new ResponseDTO(AccountsConstants.STATUS_200,AccountsConstants.MESSAGE_200));
             }else{
-                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                        .body(new ResponseDTO(AccountsConstants.STATUS_500,AccountsConstants.MESSAGE_500));
+                return ResponseEntity.status(HttpStatus.EXPECTATION_FAILED)
+                        .body(new ResponseDTO(AccountsConstants.STATUS_417,AccountsConstants.MESSAGE_417_UPDATE));
             }
     }
 
+    @Operation(
+            summary = "DELETE Account REST API",
+            description = "REST API to Delete Account and customer based on mobile number"
+    )
+    @ApiResponses({
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Response SUCCESS"
+            ),
+            @ApiResponse(
+                    responseCode = "417",
+                    description = "Exceptional failed for Delete"
+            ),
+            @ApiResponse(
+                    responseCode = "500",
+                    description = "INTERNAL SERVER ERROR"
+            )
+    })
     @DeleteMapping("/delete")
     public ResponseEntity<ResponseDTO> deleteAccountDetails(@RequestParam
                                                                 @NotEmpty(message = "MobileNumber cannot be null or empty")
@@ -72,8 +139,8 @@ public class AccountController {
             return ResponseEntity.status(HttpStatus.OK)
                     .body(new ResponseDTO(AccountsConstants.STATUS_200 , AccountsConstants.MESSAGE_200));
         }else{
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new ResponseDTO(AccountsConstants.STATUS_500 , AccountsConstants.MESSAGE_500));
+            return ResponseEntity.status(HttpStatus.EXPECTATION_FAILED)
+                    .body(new ResponseDTO(AccountsConstants.STATUS_417 , AccountsConstants.MESSAGE_417_DELETE));
         }
 
     }
