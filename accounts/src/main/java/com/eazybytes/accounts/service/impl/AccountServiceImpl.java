@@ -38,9 +38,6 @@ public class AccountServiceImpl  implements IAccountsService {
             throw new CustomerAlreadyExistsException("Customer with mobile number " + customerDTO.getMobileNumber() + " already exists.");
         }
 
-        customer.setCreatedAt(LocalDateTime.now());
-        customer.setCreatedBy(AccountsConstants.CREATED_BY);
-
         Customer savedCustomer = customerRepository.save(customer);
 
         accountsRepository.save(createNewAccounts(savedCustomer));
@@ -53,8 +50,6 @@ public class AccountServiceImpl  implements IAccountsService {
 
         long randomAccountNumber = new Random().nextInt(900000000) + 100000000; // Generate a random 9-digit account number
 
-        accounts.setCreatedAt(LocalDateTime.now());
-        accounts.setCreatedBy(AccountsConstants.CREATED_BY);
         accounts.setAccountNumber(randomAccountNumber); // Generate a random account number
         accounts.setAccountType(AccountsConstants.SAVINGS); // Set the account type to "Savings"
         accounts.setBranchAddress(AccountsConstants.ADDRESS); // Set the branch address
@@ -86,20 +81,14 @@ public class AccountServiceImpl  implements IAccountsService {
              Accounts accounts = accountsRepository.findById(accountsDTO.getAccountNumber())
                     .orElseThrow(() -> new ResourceNotFoundException("Account","AccountNumber",accountsDTO.getAccountNumber().toString()));
 
-            accounts = AccountMapper.mapToAccounts(accountsDTO,accounts);
-            accounts.setUpdatedAt(LocalDateTime.now());
-            accounts.setUpdatedBy(AccountsConstants.UPDATED_BY);
-            accounts = accountsRepository.save(accounts);
+            accounts = accountsRepository.save(AccountMapper.mapToAccounts(accountsDTO,accounts));
 
             Long customerId = accounts.getCustomerId();
 
             Customer customer = customerRepository.findById(customerId)
                     .orElseThrow(()->new ResourceNotFoundException("Customer","CustomerId",customerId.toString()));
 
-            customer = CustomerMapper.mapToCustomer(customerDTO,customer);
-            customer.setUpdatedAt(LocalDateTime.now());
-            customer.setUpdatedBy(AccountsConstants.UPDATED_BY);
-            customerRepository.save(customer);
+            customerRepository.save(CustomerMapper.mapToCustomer(customerDTO,customer));
 
             isUpdated=true;
         }
@@ -118,6 +107,4 @@ public class AccountServiceImpl  implements IAccountsService {
 
         return true;
     }
-
-
 }
