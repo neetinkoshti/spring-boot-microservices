@@ -8,6 +8,7 @@ logging:
 spring:
   application:
     name: cards
+
   datasource:
     url: ${jdbc.url:jdbc:h2:mem:testdb}
     username: ${DB_USERNAME:sa}

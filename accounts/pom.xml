@@ -10,9 +10,9 @@
 	</parent>
 	<groupId>com.eazybytes</groupId>
 	<artifactId>accounts</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
+	<version>Release-2026-12</version>
 	<packaging>jar</packaging>
-	<name/>
+	<name>accounts</name>
 	<description/>
 	<url/>
 	<licenses>

@@ -7,7 +7,6 @@ import jakarta.validation.constraints.NotEmpty;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
-import org.springframework.validation.annotation.Validated;
 
 @Data
 @NoArgsConstructor
@@ -30,7 +29,7 @@ public class CustomerDTO {
     private String email;
 
     @NotEmpty(message = "MobileNumber cannot be null or empty")
-    @ValidMobile(message = "Mobile number should be 6 digits")
+    @ValidMobile(message = "Mobile number should be 10 digits")
     private String mobileNumber;
 
     private AccountsDTO accountsDTO;

@@ -1,10 +1,10 @@
 package com.eazybytes.cards.dto;
 
-import java.time.LocalDateTime;
-import java.util.Map;
-
 import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.http.HttpStatus;
+
+import java.time.LocalDateTime;
+import java.util.Map;
 
 @Schema(
         name = "ErrorResponse",

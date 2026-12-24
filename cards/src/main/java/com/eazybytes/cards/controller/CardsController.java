@@ -14,16 +14,27 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-@RestController("/v1/api/cards")
+@RestController
+@RequestMapping(path = "/api/v1/cards", produces = {MediaType.APPLICATION_JSON_VALUE})
 @AllArgsConstructor
 @Validated
 public class CardsController {
 
     private ICardService iCardService;
+
+    @Operation(
+            summary = "Health check Card REST API",
+            description = "REST API to check if its up and running"
+    )
+    @GetMapping("/health")
+    public String healthCheck(){
+        return "Card Service up and running!";
+    }
 
     @Operation(
             summary = "Create Card REST API",

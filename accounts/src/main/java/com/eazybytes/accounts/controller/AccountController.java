@@ -1,7 +1,11 @@
 package com.eazybytes.accounts.controller;
 
+import com.eazybytes.accounts.constants.AccountsConstants;
+import com.eazybytes.accounts.dto.CustomerDTO;
 import com.eazybytes.accounts.dto.ErrorResponseDTO;
+import com.eazybytes.accounts.dto.ResponseDTO;
 import com.eazybytes.accounts.exceptions.ValidMobile;
+import com.eazybytes.accounts.service.IAccountsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -10,16 +14,11 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
+import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import com.eazybytes.accounts.constants.AccountsConstants;
-import com.eazybytes.accounts.dto.CustomerDTO;
-import com.eazybytes.accounts.dto.ResponseDTO;
-import com.eazybytes.accounts.service.IAccountsService;
-
-import lombok.AllArgsConstructor;
 
 @Tag(
         name = "Crud rest API for Accounts ",
@@ -34,9 +33,13 @@ public class AccountController {
     private final IAccountsService accountsService;
 
 
-    @GetMapping("/hello")
-    public String hello(){
-        return "Hello from Account Controller !!";
+    @Operation(
+            summary = "Health check Account REST API",
+            description = "REST API to check if its up and running"
+    )
+    @GetMapping("/health")
+    public String healthCheck(){
+        return "Account Service up and running!";
     }
 
     @Operation(
@@ -68,7 +71,7 @@ public class AccountController {
     @GetMapping("/customer")
     public ResponseEntity<CustomerDTO> fetchAccountDetails(@RequestParam
                                                                @NotEmpty(message = "MobileNumber cannot be null or empty")
-                                                               @ValidMobile(message = "Mobile number should be 6 digits")
+                                                               @ValidMobile(message = "Mobile number should be 10 digits")
                                                                String mobileNumber){
         CustomerDTO customerDTO = accountsService.getAccountByMobileNumber(mobileNumber);
         return ResponseEntity.ok(customerDTO);
@@ -131,7 +134,7 @@ public class AccountController {
     @DeleteMapping("/delete")
     public ResponseEntity<ResponseDTO> deleteAccountDetails(@RequestParam
                                                                 @NotEmpty(message = "MobileNumber cannot be null or empty")
-                                                                @ValidMobile(message = "Mobile number should be 6 digits")
+                                                                @ValidMobile(message = "Mobile number should be 10 digits")
                                                                 String mobileNumber){
 
         boolean isDeleted = accountsService.deleteAccount(mobileNumber);
